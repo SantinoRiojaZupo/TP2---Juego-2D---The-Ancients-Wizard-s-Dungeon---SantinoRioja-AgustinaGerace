@@ -7,6 +7,7 @@ using MonoGameLibrary;
 using MonoGameLibrary.Graphics;
 using System.Collections.Generic;
 using MonoGameLibrary.Physics;
+using Microsoft.Xna.Framework.Audio;
 //using System.Numerics;
 
 namespace The_ancient_s_wizard_dungeon;
@@ -78,6 +79,7 @@ public class Game1 : Core
 
     //musica / sonidos
     private Song _musicaFondo;
+    private SoundEffect _sonidoDaño;
     private float _volumenMusica = 0.5f;
     private KeyboardState _tecladoAnterior;
 
@@ -166,6 +168,8 @@ public class Game1 : Core
         MediaPlayer.IsRepeating = true;
         MediaPlayer.Volume = _volumenMusica;
         MediaPlayer.Play(_musicaFondo);
+
+        _sonidoDaño = Content.Load<SoundEffect>("Audio/SonidoDaño");
 
         //cargamos las texturas del content
         _fuente = Content.Load<SpriteFont>("Fonts/Fuente");
@@ -333,8 +337,8 @@ public class Game1 : Core
         // escalamos el mapa para que sea mas grande ya que sino tienen que ser muchas baldosas
         _tileMap.Scale = new Vector2(2f, 2f);
 
-        _jugador1 = new Jugador(_texturaElementos, _cuerpoHeroe1);
-        _jugador2 = new Jugador(_texturaElementos, _cuerpoHeroe2);
+        _jugador1 = new Jugador(_texturaElementos, _cuerpoHeroe1, _sonidoDaño);
+        _jugador2 = new Jugador(_texturaElementos, _cuerpoHeroe2, _sonidoDaño);
 
 
 
@@ -408,16 +412,33 @@ public class Game1 : Core
 
                     cantidadRanas = 3;
                     ranaViva = true;
-                    _jugador1._vidaJugadores.vidaActual = _jugador1._vidaJugadores.vidasTotal;
-                    _jugador2._vidaJugadores.vidaActual = _jugador2._vidaJugadores.vidasTotal;
-                    _jugador1.estaVivo = true;
-                    _jugador2.estaVivo = true;
+                    _jugador1.Reiniciar();
+                    _jugador2.Reiniciar();
                     tiempoTranscurrido = 0f;
 
                     mostrarEnemigo = false;
 
+                    _jugador1.Reiniciar();
+                    _jugador2.Reiniciar();
+
+                    // Restauramos las posiciones iniciales.
+                    _posicionHeroe1 = new Vector2(100, 160);
+                    _posicionHeroe2 = new Vector2(100, 300);
+
+                    // Restauramos las direcciones iniciales.
+                    direccionHeroe1 = new Vector2(0, 1);
+                    direccionHeroe2 = new Vector2(0, 1);
+
+                    // Actualizamos los cuerpos de colisión.
                     _cuerpoHeroe1.SetPosition(_posicionHeroe1);
                     _cuerpoHeroe2.SetPosition(_posicionHeroe2);
+
+                    // Actualizamos los rectángulos.
+                    rectanguloHeroe1.X = (int)_posicionHeroe1.X;
+                    rectanguloHeroe1.Y = (int)_posicionHeroe1.Y;
+
+                    rectanguloHeroe2.X = (int)_posicionHeroe2.X;
+                    rectanguloHeroe2.Y = (int)_posicionHeroe2.Y;
 
                     _enemigos.PrepararOleada(
                         _oleadas.OleadaActual,

@@ -5,6 +5,7 @@
   <Config />
   <SourceFiles>
     <File>C:/xampp/htdocs/TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-AgustinaGerace/Juego/The ancient's wizard dungeon/Content/Audio/MusicaFondo.mp3</File>
+    <File>C:/xampp/htdocs/TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-AgustinaGerace/Juego/The ancient's wizard dungeon/Content/Audio/SonidoDaño.wav</File>
     <File>C:/xampp/htdocs/TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-AgustinaGerace/Juego/The ancient's wizard dungeon/Content/botones.png</File>
     <File>C:/xampp/htdocs/TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-AgustinaGerace/Juego/The ancient's wizard dungeon/Content/ElementosSpriteSheet.png</File>
     <File>C:/xampp/htdocs/TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-AgustinaGerace/Juego/The ancient's wizard dungeon/Content/ErizoSpriteSheet.png</File>
@@ -22,6 +23,7 @@
     <File>C:/xampp/htdocs/TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-AgustinaGerace/Juego/The ancient's wizard dungeon/Content/TileSet.png</File>
   </SourceFiles>
   <DestFiles>
+    <File xsi:nil="true" />
     <File xsi:nil="true" />
     <File xsi:nil="true" />
     <File xsi:nil="true" />

@@ -35,6 +35,14 @@ namespace The_ancient_s_wizard_dungeon
         private bool _tocandoJugador1 = false;
         private bool _tocandoJugador2 = false;
 
+        // Aturdimiento al recibir un golpe.
+        private bool _aturdido = false;
+        private float _tiempoAturdimiento = 0f;
+        private float _tiempoTitileo = 0f;
+        private bool _mostrarErizo = true;
+
+        private const float DURACION_ATURDIMIENTO = 0.8f;
+
         public Vector2 Posicion
         {
             get { return Cuerpo.Position; }
@@ -61,6 +69,12 @@ namespace The_ancient_s_wizard_dungeon
 
             Vida -= cantidad;
 
+
+            _aturdido = true;
+            _tiempoAturdimiento = DURACION_ATURDIMIENTO;
+            _tiempoTitileo = 0f;
+            _mostrarErizo = true;
+
             if (Vida <= 0)
             {
                 Vida = 0;
@@ -81,6 +95,11 @@ namespace The_ancient_s_wizard_dungeon
 
             _tocandoJugador1 = false;
             _tocandoJugador2 = false;
+
+            _aturdido = false;
+            _tiempoAturdimiento = 0f;
+            _tiempoTitileo = 0f;
+            _mostrarErizo = true;
         }
 
         public void Actualizar(
@@ -96,6 +115,30 @@ namespace The_ancient_s_wizard_dungeon
                 return;
 
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            // Actualizamos el aturdimiento.
+            if (_aturdido)
+            {
+                _tiempoAturdimiento -= deltaTime;
+                _tiempoTitileo += deltaTime;
+
+                if (_tiempoTitileo >= 0.1f)
+                {
+                    _tiempoTitileo = 0f;
+                    _mostrarErizo = !_mostrarErizo;
+                }
+
+                if (_tiempoAturdimiento <= 0f)
+                {
+                    _aturdido = false;
+                    _tiempoAturdimiento = 0f;
+                    _mostrarErizo = true;
+                }
+                else
+                {
+                    return;
+                }
+            }
 
             // Actualizamos las posiciones de los jugadores.
             CollisionBody cuerpoHeroe1 = jugador1.Cuerpo;
@@ -334,8 +377,10 @@ Cuerpo.Bounds.Height
         }
         public void Dibujar(SpriteBatch spriteBatch)
         {
-            if (!EstaVivo)
+            if (!EstaVivo || !_mostrarErizo)
+            {
                 return;
+            }
 
             Sprite.Draw(
                 spriteBatch,

@@ -369,3 +369,4 @@ C:\xampp\htdocs\TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-Ag
 C:\xampp\htdocs\TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-AgustinaGerace\Juego\The ancient's wizard dungeon\bin\Debug\net9.0\Content\MusicaFondo.xnb
 C:\xampp\htdocs\TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-AgustinaGerace\Juego\The ancient's wizard dungeon\bin\Debug\net9.0\Content\Audio\MusicaFondo.ogg
 C:\xampp\htdocs\TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-AgustinaGerace\Juego\The ancient's wizard dungeon\bin\Debug\net9.0\Content\Audio\MusicaFondo.xnb
+C:\xampp\htdocs\TP2---Juego-2D---The-Ancients-Wizard-s-Dungeon---SantinoRioja-AgustinaGerace\Juego\The ancient's wizard dungeon\bin\Debug\net9.0\Content\Audio\SonidoDaño.xnb

@@ -4,6 +4,7 @@ using MonoGameLibrary.Graphics;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGameLibrary.Physics;
+using Microsoft.Xna.Framework.Audio;
 
 namespace The_ancient_s_wizard_dungeon
 {
@@ -36,14 +37,16 @@ namespace The_ancient_s_wizard_dungeon
 
         public bool estaVivo = true;
 
+        private SoundEffect _sonidoDaño;
 
 
-        public Jugador(Texture2D texturaVida, CollisionBody cuerpo)
+
+        public Jugador(Texture2D texturaVida, CollisionBody cuerpo, SoundEffect sonidoDaño)
         {
             _vidaJugadores = new VidaJugadores(texturaVida);
             _puntuacion = 0;
             Cuerpo = cuerpo;
-
+            _sonidoDaño = sonidoDaño;
         }
         public void DibujarVida(SpriteBatch spriteBatch, Vector2 posicion)
         {
@@ -59,12 +62,36 @@ namespace The_ancient_s_wizard_dungeon
             estaVivo = true;
             _vidaJugadores.ReiniciarVida();
         }
+        public void Reiniciar()
+        {
+            // Restauramos las vidas y el estado del jugador.
+            _vidaJugadores.ReiniciarVida();
+            estaVivo = true;
+
+            // Reiniciamos la puntuación.
+            _puntuacion = 0;
+
+            // Reiniciamos la invulnerabilidad.
+            invulnerable = false;
+            tiempoInvulnerabilidad = 0f;
+            _tiempoTitileo = 0f;
+            _mostrarJugador = true;
+
+            // Reiniciamos los ataques.
+            AtaqueActivo = false;
+            _tiempoAtaque = 0f;
+            _enemigosGolpeados.Clear();
+
+            // Restauramos la dirección inicial.
+            _direccion = new Vector2(0, 1);
+        }
         public bool RecibirDaño(int cantidad)
         {
             if (!estaVivo || invulnerable)
                 return false;
 
             _vidaJugadores.QuitarVida(cantidad);
+            _sonidoDaño.Play();
 
             invulnerable = true;
             tiempoInvulnerabilidad = duracionInvulnerabilidad;

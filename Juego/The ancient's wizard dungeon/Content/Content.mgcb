@@ -20,6 +20,13 @@
 /processorParam:Version=3.8.5.1
 /build:Audio/MusicaFondo.mp3
 
+#begin Audio/SonidoDaño.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/SonidoDaño.wav
+
 #begin botones.png
 /importer:TextureImporter
 /processor:TextureProcessor
