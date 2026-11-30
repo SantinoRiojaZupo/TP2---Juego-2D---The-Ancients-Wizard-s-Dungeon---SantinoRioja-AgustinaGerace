@@ -80,6 +80,8 @@ public class Game1 : Core
     //musica / sonidos
     private Song _musicaFondo;
     private SoundEffect _sonidoDaño;
+    private SoundEffect _sonidoAtaqueJugador;
+    private SoundEffect _sonidoImpactoJugador;
     private float _volumenMusica = 0.5f;
     private KeyboardState _tecladoAnterior;
 
@@ -170,6 +172,8 @@ public class Game1 : Core
         MediaPlayer.Play(_musicaFondo);
 
         _sonidoDaño = Content.Load<SoundEffect>("Audio/SonidoDaño");
+        _sonidoAtaqueJugador = Content.Load<SoundEffect>("Audio/AtaqueJugador");
+        _sonidoImpactoJugador = Content.Load<SoundEffect>("Audio/ImpactoJugador");
 
         //cargamos las texturas del content
         _fuente = Content.Load<SpriteFont>("Fonts/Fuente");
@@ -478,6 +482,7 @@ public class Game1 : Core
                 if (tecladoActual.IsKeyDown(Keys.Space) && _tecladoAnterior.IsKeyUp(Keys.Space))
                 {
                     _jugador1.IniciarAtaque();
+                    _sonidoAtaqueJugador.Play();
                 }
                 if (tecladoActual.IsKeyDown(Keys.Left))
                 {
@@ -547,6 +552,7 @@ public class Game1 : Core
                 if (_numeroJugadores == 2 && tecladoActual.IsKeyDown(Keys.F) && _tecladoAnterior.IsKeyUp(Keys.F))
                 {
                     _jugador2.IniciarAtaque();
+                    _sonidoAtaqueJugador.Play();
                 }
                 if (tecladoActual.IsKeyDown(Keys.A))
                 {
@@ -749,14 +755,14 @@ public class Game1 : Core
                     foreach (Erizo erizo in _enemigos.Erizos)
                     {
                         if (erizo.EstaVivo &&
-                            _jugador1.PuedeGolpear(erizo.Id) &&
-                            CollisionBody.Intersectan(hitbox, erizo.Cuerpo))
+     _jugador1.PuedeGolpear(erizo.Id) &&
+     CollisionBody.Intersectan(hitbox, erizo.Cuerpo))
                         {
                             erizo.RecibirDaño(dañoAtaque);
 
+                            _sonidoImpactoJugador.Play();
+
                             _jugador1.RegistrarGolpe(erizo.Id);
-
-
                         }
                     }
 
@@ -769,11 +775,17 @@ public class Game1 : Core
                         {
                             bool murio = rana.RecibirDaño(dañoAtaque);
 
-                            _jugador1.RegistrarGolpe(rana.GetHashCode());
-
-                            if (murio)
+                            // Solo registramos el golpe si realmente recibió daño.
+                            if (murio || !rana.Saltando)
                             {
-                                cantidadRanas--;
+                                _sonidoImpactoJugador.Play();
+
+                                _jugador1.RegistrarGolpe(rana.GetHashCode());
+
+                                if (murio)
+                                {
+                                    cantidadRanas--;
+                                }
                             }
                         }
                     }
@@ -789,14 +801,14 @@ public class Game1 : Core
                     foreach (Erizo erizo in _enemigos.Erizos)
                     {
                         if (erizo.EstaVivo &&
-                            _jugador2.PuedeGolpear(erizo.Id) &&
-                            CollisionBody.Intersectan(hitbox, erizo.Cuerpo))
+     _jugador2.PuedeGolpear(erizo.Id) &&
+     CollisionBody.Intersectan(hitbox, erizo.Cuerpo))
                         {
                             erizo.RecibirDaño(dañoAtaque);
 
+                            _sonidoImpactoJugador.Play();
+
                             _jugador2.RegistrarGolpe(erizo.Id);
-
-
                         }
                     }
 
@@ -809,11 +821,17 @@ public class Game1 : Core
                         {
                             bool murio = rana.RecibirDaño(dañoAtaque);
 
-                            _jugador2.RegistrarGolpe(rana.GetHashCode());
-
-                            if (murio)
+                            // Solo registramos el golpe si realmente recibió daño.
+                            if (murio || !rana.Saltando)
                             {
-                                cantidadRanas--;
+                                _sonidoImpactoJugador.Play();
+
+                                _jugador2.RegistrarGolpe(rana.GetHashCode());
+
+                                if (murio)
+                                {
+                                    cantidadRanas--;
+                                }
                             }
                         }
                     }

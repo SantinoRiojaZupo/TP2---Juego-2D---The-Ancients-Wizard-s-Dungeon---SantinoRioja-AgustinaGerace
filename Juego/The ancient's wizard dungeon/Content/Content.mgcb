@@ -13,6 +13,20 @@
 
 #---------------------------------- Content ---------------------------------#
 
+#begin Audio/AtaqueJugador.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/AtaqueJugador.wav
+
+#begin Audio/ImpactoJugador.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/ImpactoJugador.wav
+
 #begin Audio/MusicaFondo.mp3
 /importer:Mp3Importer
 /processor:SongProcessor

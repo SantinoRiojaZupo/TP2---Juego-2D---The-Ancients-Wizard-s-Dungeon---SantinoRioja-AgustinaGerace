@@ -33,6 +33,13 @@ namespace The_ancient_s_wizard_dungeon
         public float DuracionSalto { get; set; } = 2f;
         public float TiempoSalto { get; set; } = 1.5f;
 
+        // Aturdimiento al recibir un golpe.
+        private bool _aturdida = false;
+        private float _tiempoAturdimiento = 0f;
+        private float _tiempoTitileo = 0f;
+        private bool _mostrarRana = true;
+
+        private const float DURACION_ATURDIMIENTO = 0.8f;
         public Rana(
             TextureRegion sprite,
             Animation animacionSalto,
@@ -58,8 +65,10 @@ namespace The_ancient_s_wizard_dungeon
         }
         public bool RecibirDaño(int cantidad)
         {
-            if (!EstaViva)
+            if (!EstaViva || Saltando )
+            {
                 return false;
+            }
 
             Vida -= cantidad;
 
@@ -69,6 +78,12 @@ namespace The_ancient_s_wizard_dungeon
                 EstaViva = false;
                 return true;
             }
+
+            // Aturdimos a la rana al recibir un golpe.
+            _aturdida = true;
+            _tiempoAturdimiento = DURACION_ATURDIMIENTO;
+            _tiempoTitileo = 0f;
+            _mostrarRana = true;
 
             return false;
         }
@@ -87,10 +102,9 @@ namespace The_ancient_s_wizard_dungeon
         }
         public void Dibujar(SpriteBatch spriteBatch)
         {
-            if (!EstaViva)
+            if (!EstaViva || !_mostrarRana)
             {
                 return;
-
             }
 
             FrameActual.Draw(
@@ -106,6 +120,30 @@ namespace The_ancient_s_wizard_dungeon
         }
         public void ActualizarAnimaciones(GameTime gameTime)
         {
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            // Actualizamos el aturdimiento y el titileo.
+            if (_aturdida)
+            {
+                _tiempoAturdimiento -= deltaTime;
+                _tiempoTitileo += deltaTime;
+
+                if (_tiempoTitileo >= 0.1f)
+                {
+                    _tiempoTitileo = 0f;
+                    _mostrarRana = !_mostrarRana;
+                }
+
+                if (_tiempoAturdimiento <= 0f)
+                {
+                    _aturdida = false;
+                    _tiempoAturdimiento = 0f;
+                    _mostrarRana = true;
+                }
+
+                return;
+            }
+
             _animacionSalto.Update(gameTime);
 
             if (Saltando)
@@ -113,7 +151,7 @@ namespace The_ancient_s_wizard_dungeon
                 _animacionAterriza.Update(gameTime);
             }
 
-            TiempoSalto += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            TiempoSalto += deltaTime;
         }
         public void Actualizar(
     GameTime gameTime,
@@ -125,12 +163,19 @@ namespace The_ancient_s_wizard_dungeon
     Rectangle limitesMapa)
         {
             if (!EstaViva)
+            {
                 return;
+            }
+
+            // Si está aturdida, no ejecutamos su lógica de movimiento.
+            if (_aturdida)
+            {
+                return;
+            }
 
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             TiempoMovimiento += deltaTime;
-
             // Buscamos al jugador vivo más cercano.
             Vector2 objetivo = Vector2.Zero;
             bool hayObjetivo = false;
