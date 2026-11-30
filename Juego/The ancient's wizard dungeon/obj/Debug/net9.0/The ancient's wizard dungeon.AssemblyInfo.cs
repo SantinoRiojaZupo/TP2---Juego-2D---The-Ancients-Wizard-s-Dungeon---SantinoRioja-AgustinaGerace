@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("The ancient\'s wizard dungeon")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+973fd0fa2ba4f0a0ed20d54926159a84aec1d902")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f2785c24d0afcfc28e655712c01d03fcd6845261")]
 [assembly: System.Reflection.AssemblyProductAttribute("The ancient\'s wizard dungeon")]
 [assembly: System.Reflection.AssemblyTitleAttribute("The ancient\'s wizard dungeon")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -70,6 +70,7 @@ public class Game1 : Core
     private TextureRegion _regionBoton2Jugadores;
     private TextureRegion _regionBotonSalir;
     private TextureRegion _regionBotonOpciones;
+    private TextureRegion _regionBotonContinuar;
     private TextureRegion _regionBotonVacio;
 
 
@@ -82,7 +83,10 @@ public class Game1 : Core
     private SoundEffect _sonidoDaño;
     private SoundEffect _sonidoAtaqueJugador;
     private SoundEffect _sonidoImpactoJugador;
-    private float _volumenMusica = 0.5f;
+
+    // Volúmenes
+    private float _volumenMusica = 0.3f;
+    private float _volumenSonidos = 0.5f;
     private KeyboardState _tecladoAnterior;
 
 
@@ -167,9 +171,13 @@ public class Game1 : Core
         //musica
         _musicaFondo = Content.Load<Song>("Audio/MusicaFondo");
 
+
         MediaPlayer.IsRepeating = true;
         MediaPlayer.Volume = _volumenMusica;
         MediaPlayer.Play(_musicaFondo);
+
+        //efectos de sonido
+        SoundEffect.MasterVolume = _volumenSonidos;
 
         _sonidoDaño = Content.Load<SoundEffect>("Audio/SonidoDaño");
         _sonidoAtaqueJugador = Content.Load<SoundEffect>("Audio/AtaqueJugador");
@@ -209,8 +217,12 @@ public class Game1 : Core
         _regionBotonOpciones = new TextureRegion(
             _botonesTexture, 0, 52, anchoBoton, altoBoton);
 
-        _regionBotonVacio = new TextureRegion(
+        _regionBotonContinuar = new TextureRegion(
             _botonesTexture, 0, 65, anchoBoton, altoBoton);
+
+        _regionBotonVacio = new TextureRegion(
+            _botonesTexture, 0, 78, anchoBoton, altoBoton);
+
 
         // UIManager controla la navegación y el dibujo de los menús.
         _uiManager = new UIManager(
@@ -219,6 +231,7 @@ public class Game1 : Core
               _regionBoton2Jugadores,
     _regionBotonSalir,
     _regionBotonOpciones,
+    _regionBotonContinuar,
     _regionBotonVacio
         );
         _regionErizoFrente = new TextureRegion(_ErizoSpriteSheetTexture, 34, 35, anchoerizo, altoerizo);
@@ -1096,7 +1109,7 @@ public class Game1 : Core
                 0.0f
             );
 
-            _uiManager.DrawOpciones(SpriteBatch, _volumenMusica);
+            _uiManager.DrawOpciones(SpriteBatch, _fuente, _volumenMusica, _volumenSonidos, "INICIAR");
         }
         else if (
      _estadoActual == EstadoJuego.Jugando || _estadoActual == EstadoJuego.Pausado || (_estadoActual == EstadoJuego.Opciones && _estadoAnteriorOpciones == EstadoJuego.Pausado))
@@ -1207,7 +1220,7 @@ public class Game1 : Core
             else if (_estadoActual == EstadoJuego.Opciones &&
                      _estadoAnteriorOpciones == EstadoJuego.Pausado)
             {
-                _uiManager.DrawOpciones(SpriteBatch, _volumenMusica);
+                _uiManager.DrawOpciones(SpriteBatch, _fuente, _volumenMusica, _volumenSonidos, "CONTINUAR");
             }
 
         }
