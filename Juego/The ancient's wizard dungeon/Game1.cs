@@ -45,6 +45,8 @@ public class Game1 : Core
     private Texture2D _texturaElementos;
     private Texture2D _texturaBarra;
 
+    private Texture2D _texturaNegra;
+
     //regiones
     private TextureRegion _regionErizoFrente;
     private TextureRegion principe1frente;
@@ -164,6 +166,10 @@ public class Game1 : Core
         // TODO: use this.Content to load your game content here
 
         base.LoadContent();
+
+        // Textura negra para el oscurecimiento del escenario.
+        _texturaNegra = new Texture2D(((Game)this).GraphicsDevice, 1, 1);
+        _texturaNegra.SetData(new[] { Color.White });
 
         //Barra progreso
         _texturaBarra = new Texture2D(((Game)this).GraphicsDevice, 1, 1);
@@ -954,31 +960,56 @@ public class Game1 : Core
                 break;
             case EstadoJuego.Opciones:
 
-                _uiManager.Update(gameTime, 1);
+                // Tenemos 3 opciones: música, sonido y volver.
+                _uiManager.Update(gameTime, 3);
 
-                // Bajar volumen
-                if (tecladoActual.IsKeyDown(Keys.Left) &&
-                    _tecladoAnterior.IsKeyUp(Keys.Left))
+                // Ajustar volumen de música.
+                if (_uiManager.SelectedIndex == 0)
                 {
-                    _volumenMusica = MathHelper.Clamp(
-                        _volumenMusica - 0.1f, 0f, 1f
-                    );
+                    if ((tecladoActual.IsKeyDown(Keys.Left) && _tecladoAnterior.IsKeyUp(Keys.Left)) ||
+                        (tecladoActual.IsKeyDown(Keys.A) && _tecladoAnterior.IsKeyUp(Keys.A)))
+                    {
+                        _volumenMusica = MathHelper.Clamp(
+                            _volumenMusica - 0.1f, 0f, 1f);
 
-                    MediaPlayer.Volume = _volumenMusica;
+                        MediaPlayer.Volume = _volumenMusica;
+                    }
+
+                    if ((tecladoActual.IsKeyDown(Keys.Right) && _tecladoAnterior.IsKeyUp(Keys.Right)) ||
+                       (tecladoActual.IsKeyDown(Keys.D) && _tecladoAnterior.IsKeyUp(Keys.D)))
+                    {
+                        _volumenMusica = MathHelper.Clamp(
+                            _volumenMusica + 0.1f, 0f, 1f);
+
+                        MediaPlayer.Volume = _volumenMusica;
+                    }
                 }
 
-                // Subir volumen
-                if (tecladoActual.IsKeyDown(Keys.Right) &&
-                    _tecladoAnterior.IsKeyUp(Keys.Right))
+                // Ajustar volumen de efectos de sonido.
+                else if (_uiManager.SelectedIndex == 1)
                 {
-                    _volumenMusica = MathHelper.Clamp(
-                        _volumenMusica + 0.1f, 0f, 1f
-                    );
+                    if ((tecladoActual.IsKeyDown(Keys.Left) && _tecladoAnterior.IsKeyUp(Keys.Left)) ||
+                        (tecladoActual.IsKeyDown(Keys.A) && _tecladoAnterior.IsKeyUp(Keys.A)))
+                    {
+                        _volumenSonidos = MathHelper.Clamp(
+                            _volumenSonidos - 0.1f, 0f, 1f);
 
-                    MediaPlayer.Volume = _volumenMusica;
+                        SoundEffect.MasterVolume = _volumenSonidos;
+                    }
+
+                    if ((tecladoActual.IsKeyDown(Keys.Right) && _tecladoAnterior.IsKeyUp(Keys.Right)) ||
+                        (tecladoActual.IsKeyDown(Keys.D) && _tecladoAnterior.IsKeyUp(Keys.D)))
+                    {
+                        _volumenSonidos = MathHelper.Clamp(
+                            _volumenSonidos + 0.1f, 0f, 1f);
+
+                        SoundEffect.MasterVolume = _volumenSonidos;
+                    }
                 }
 
-                if (_uiManager.Confirmar)
+                // Volver al menú anterior.
+                else if (_uiManager.SelectedIndex == 2 &&
+                         _uiManager.Confirmar)
                 {
                     _estadoActual = _estadoAnteriorOpciones;
                     _uiManager.ReiniciarSeleccion();
@@ -1109,7 +1140,23 @@ public class Game1 : Core
                 0.0f
             );
 
-            _uiManager.DrawOpciones(SpriteBatch, _fuente, _volumenMusica, _volumenSonidos, "INICIAR");
+            SpriteBatch.Draw(
+                _texturaNegra,
+                new Rectangle(0, 0, 800, 600),
+                new Color(0, 0, 0, 180)
+            );
+            SpriteBatch.Draw(
+_texturaNegra,
+new Rectangle(120, 175, 535, 360),
+Color.Gold
+);
+            SpriteBatch.Draw(
+             _texturaNegra,
+             new Rectangle(125, 180, 525, 350),
+             new Color(0, 0, 0, 255)
+         );
+
+            _uiManager.DrawOpciones(SpriteBatch, _fuente, _volumenMusica, _volumenSonidos, "VOLVER");
         }
         else if (
      _estadoActual == EstadoJuego.Jugando || _estadoActual == EstadoJuego.Pausado || (_estadoActual == EstadoJuego.Opciones && _estadoAnteriorOpciones == EstadoJuego.Pausado))
@@ -1215,12 +1262,33 @@ public class Game1 : Core
             }
             if (_estadoActual == EstadoJuego.Pausado)
             {
+                SpriteBatch.Draw(
+                              _texturaNegra,
+                              new Rectangle(0, 0, 800, 600),
+                              new Color(0, 0, 0, 180)
+                          );
                 _uiManager.DrawMenuPausa(SpriteBatch);
             }
             else if (_estadoActual == EstadoJuego.Opciones &&
                      _estadoAnteriorOpciones == EstadoJuego.Pausado)
             {
-                _uiManager.DrawOpciones(SpriteBatch, _fuente, _volumenMusica, _volumenSonidos, "CONTINUAR");
+
+                SpriteBatch.Draw(
+                                              _texturaNegra,
+                                              new Rectangle(0, 0, 800, 600),
+                                              new Color(0, 0, 0, 180)
+                                          );
+                SpriteBatch.Draw(
+_texturaNegra,
+new Rectangle(120, 175, 535, 360),
+Color.Gold
+);
+                SpriteBatch.Draw(
+            _texturaNegra,
+            new Rectangle(125, 180, 525, 350),
+            new Color(0, 0, 0, 255)
+        );
+                _uiManager.DrawOpciones(SpriteBatch, _fuente, _volumenMusica, _volumenSonidos, "VOLVER");
             }
 
         }
