@@ -17,6 +17,10 @@ namespace The_ancient_s_wizard_dungeon
 
         public IReadOnlyList<Erizo> Erizos => _erizos;
 
+        private Drops _drops = new Drops();
+        private List<DropEnMapa> _dropsEnMapa = new List<DropEnMapa>();
+        public IReadOnlyList<DropEnMapa> DropsEnMapa => _dropsEnMapa;
+
         private int _erizosPendientes = 0;
         private int _ranasPendientes = 0;
         private int _totalEnemigosOleada = 0;
@@ -182,10 +186,35 @@ namespace The_ancient_s_wizard_dungeon
             _ranas.Add(nuevaRana);
         }
 
+        public Drop IntentarGenerarDrop()
+        {
+            return _drops.ObtenerDrop();
+        }
+        public void GenerarDrop(Vector2 posicion)
+        {
+            Drop drop = _drops.ObtenerDrop();
+
+            if (drop != null)
+            {
+                _dropsEnMapa.Add(new DropEnMapa(drop, posicion));
+            }
+        }
+        
+        public Drop RecogerDrop(DropEnMapa dropEnMapa)
+{
+    if (_dropsEnMapa.Remove(dropEnMapa))
+    {
+        return dropEnMapa.Drop;
+    }
+
+    return null;
+}
+
         public void Limpiar()
         {
             _erizos.Clear();
             _ranas.Clear();
+            _dropsEnMapa.Clear();
         }
         public void PrepararOleada(
          int numeroOleada,
@@ -247,30 +276,30 @@ namespace The_ancient_s_wizard_dungeon
                 }
             }
         }
-        
+
         //actualiza el progreso de la barra de la oleada
         public void ActualizarProgreso()
-{
-    int vivos = 0;
+        {
+            int vivos = 0;
 
-    foreach (Erizo erizo in _erizos)
-    {
-        if (erizo.EstaVivo)
-            vivos++;
-    }
+            foreach (Erizo erizo in _erizos)
+            {
+                if (erizo.EstaVivo)
+                    vivos++;
+            }
 
-    foreach (Rana rana in _ranas)
-    {
-        if (rana.EstaViva)
-            vivos++;
-    }
+            foreach (Rana rana in _ranas)
+            {
+                if (rana.EstaViva)
+                    vivos++;
+            }
 
-    _enemigosDerrotados =
-        _totalEnemigosOleada -
-        vivos -
-        _erizosPendientes -
-        _ranasPendientes;
-}
+            _enemigosDerrotados =
+                _totalEnemigosOleada -
+                vivos -
+                _erizosPendientes -
+                _ranasPendientes;
+        }
 
         //intenta aparecer enemigos que no pudieron antes
         public void IntentarAparicionesPendientes(
