@@ -186,6 +186,7 @@ namespace The_ancient_s_wizard_dungeon
             _ranas.Add(nuevaRana);
         }
 
+        //drops
         public Drop IntentarGenerarDrop()
         {
             return _drops.ObtenerDrop();
@@ -199,22 +200,37 @@ namespace The_ancient_s_wizard_dungeon
                 _dropsEnMapa.Add(new DropEnMapa(drop, posicion));
             }
         }
-        
-        public Drop RecogerDrop(DropEnMapa dropEnMapa)
-{
-    if (_dropsEnMapa.Remove(dropEnMapa))
-    {
-        return dropEnMapa.Drop;
-    }
 
-    return null;
-}
+        public Drop RecogerDrop(DropEnMapa dropEnMapa)
+        {
+            if (_dropsEnMapa.Remove(dropEnMapa))
+            {
+                return dropEnMapa.Drop;
+            }
+
+            return null;
+        }
+
+        public void ActualizarDrops(GameTime gameTime)
+        {
+            for (int i = _dropsEnMapa.Count - 1; i >= 0; i--)
+            {
+                DropEnMapa drop = _dropsEnMapa[i];
+
+                drop.Actualizar(gameTime);
+
+                if (drop.Expirado)
+                {
+                    _dropsEnMapa.RemoveAt(i);
+                }
+            }
+        }
 
         public void Limpiar()
         {
             _erizos.Clear();
             _ranas.Clear();
-            _dropsEnMapa.Clear();
+
         }
         public void PrepararOleada(
          int numeroOleada,
@@ -441,5 +457,6 @@ namespace The_ancient_s_wizard_dungeon
                 );
             }
         }
+
     }
 }

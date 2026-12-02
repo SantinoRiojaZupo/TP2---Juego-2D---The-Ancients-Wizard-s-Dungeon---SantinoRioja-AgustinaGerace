@@ -25,7 +25,7 @@ namespace The_ancient_s_wizard_dungeon
 
         public Drops()
         {
-            _dropsDisponibles.Add(new Drop("Corazon", 1, 0.20f));
+            _dropsDisponibles.Add(new Drop("Corazon", 1, 0.40f));
             // _dropsDisponibles.Add(new Drop("Bomba", 1, 0.15f));
             //  _dropsDisponibles.Add(new Drop("Moneda", 5, 0.30f));
         }

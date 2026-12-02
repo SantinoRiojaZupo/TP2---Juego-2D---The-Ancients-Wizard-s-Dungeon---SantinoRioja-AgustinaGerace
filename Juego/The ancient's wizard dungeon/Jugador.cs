@@ -17,6 +17,8 @@ namespace The_ancient_s_wizard_dungeon
 
         public int _puntuacion;
         public bool invulnerable = false;
+        public bool PuedeRecuperarVida =>
+    estaVivo && _vidaJugadores.vidaActual < _vidaJugadores.vidasTotal;
 
         public CollisionBody Cuerpo { get; private set; }
         private Vector2 _direccion = new Vector2(0, 1);
@@ -100,6 +102,13 @@ namespace The_ancient_s_wizard_dungeon
                 muere();
 
             return true;
+        }
+        public void RecuperarVida(int cantidad)
+        {
+            if (!estaVivo)
+                return;
+
+            _vidaJugadores.RecuperarVida(cantidad);
         }
 
         public void ActualizarInvulnerabilidad(GameTime gameTime)

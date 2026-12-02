@@ -52,6 +52,7 @@ public class Game1 : Core
     private TextureRegion principe1frente;
     private TextureRegion principe2frente;
     private TextureRegion _regionRanaFrente;
+    private TextureRegion _regionCorazon;
 
     //animaciones
     private Dictionary<string, Animation> _animacionesHeroe1;
@@ -200,6 +201,9 @@ public class Game1 : Core
         _esqueletoSpriteSheetTexture = Content.Load<Texture2D>("esqueletoSpriteSheet");
         _texturaElementos = Content.Load<Texture2D>("ElementosSpriteSheet");
 
+
+        // Region Drops
+        _regionCorazon = new TextureRegion(_texturaElementos, 0, 0, 9, 8);
 
         // definimos regiones (TextureRegion toma: Texture, X, Y, Ancho, Alto)
         int anchoBoton = 57;
@@ -498,7 +502,9 @@ public class Game1 : Core
                 bool moviendoH1 = false;
                 bool moviendoH2 = false;
 
-                if (tecladoActual.IsKeyDown(Keys.Space) && _tecladoAnterior.IsKeyUp(Keys.Space))
+                if (_jugador1.estaVivo &&
+     tecladoActual.IsKeyDown(Keys.Space) &&
+     _tecladoAnterior.IsKeyUp(Keys.Space))
                 {
                     _jugador1.IniciarAtaque();
                     _sonidoAtaqueJugador.Play();
@@ -568,7 +574,10 @@ public class Game1 : Core
                 //mov heroe 2
 
 
-                if (_numeroJugadores == 2 && tecladoActual.IsKeyDown(Keys.F) && _tecladoAnterior.IsKeyUp(Keys.F))
+                if (_numeroJugadores == 2 &&
+     _jugador2.estaVivo &&
+     tecladoActual.IsKeyDown(Keys.F) &&
+     _tecladoAnterior.IsKeyUp(Keys.F))
                 {
                     _jugador2.IniciarAtaque();
                     _sonidoAtaqueJugador.Play();
@@ -764,8 +773,52 @@ public class Game1 : Core
 
                 _cuerpoRana.SetPosition(_posicionRana);
 
+                // RECOGIDA DE DROPS
+                for (int i = _enemigos.DropsEnMapa.Count - 1; i >= 0; i--)
+                {
+                    DropEnMapa drop = _enemigos.DropsEnMapa[i];
+
+                    // Hitbox del corazón: 32x32.
+                    Rectangle hitboxDrop = new Rectangle(
+                        (int)drop.Posicion.X,
+                        (int)drop.Posicion.Y,
+                        18,
+                        16
+                    );
+
+                    // Comprobamos si lo toca el jugador 1.
+                    if (_jugador1.PuedeRecuperarVida &&
+                        CollisionBody.Intersectan(hitboxDrop, _jugador1.Cuerpo))
+                    {
+                        Drop recogido = _enemigos.RecogerDrop(drop);
+
+                        if (recogido != null && recogido.Nombre == "Corazon")
+                        {
+                            _jugador1.RecuperarVida(2);
+                        }
+
+                        continue;
+                    }
+
+                    // Comprobamos si lo toca el jugador 2.
+                    if (_numeroJugadores == 2 &&
+                        _jugador2.PuedeRecuperarVida &&
+                        CollisionBody.Intersectan(hitboxDrop, _jugador2.Cuerpo))
+                    {
+                        Drop recogido = _enemigos.RecogerDrop(drop);
+
+                        if (recogido != null && recogido.Nombre == "Corazon")
+                        {
+                            _jugador2.RecuperarVida(2);
+                        }
+                    }
+                }
+                _enemigos.ActualizarDrops(gameTime);
+
                 // ATAQUE DEL JUGADOR 1
-                if (_jugador1.AtaqueActivo && mostrarEnemigo)
+                if (_jugador1.estaVivo &&
+     _jugador1.AtaqueActivo &&
+     mostrarEnemigo)
                 {
                     Rectangle hitbox = _jugador1.CrearHitboxAtaque();
 
@@ -777,11 +830,19 @@ public class Game1 : Core
      _jugador1.PuedeGolpear(erizo.Id) &&
      CollisionBody.Intersectan(hitbox, erizo.Cuerpo))
                         {
+                            bool estabaVivo = erizo.EstaVivo;
+
                             erizo.RecibirDaño(dañoAtaque);
 
                             _sonidoImpactoJugador.Play();
-
                             _jugador1.RegistrarGolpe(erizo.Id);
+
+                            // Si acaba de morir, intentamos generar un drop.
+                            if (estabaVivo && !erizo.EstaVivo)
+                            {
+                                _jugador1._puntuacion += 10;
+                                _enemigos.GenerarDrop(erizo.Cuerpo.Position);
+                            }
                         }
                     }
 
@@ -804,6 +865,9 @@ public class Game1 : Core
                                 if (murio)
                                 {
                                     cantidadRanas--;
+
+                                    _jugador1._puntuacion += 10;
+                                    _enemigos.GenerarDrop(rana.Cuerpo.Position);
                                 }
                             }
                         }
@@ -812,8 +876,9 @@ public class Game1 : Core
 
                 // ATAQUE DEL JUGADOR 2
                 if (_numeroJugadores == 2 &&
-                    _jugador2.AtaqueActivo &&
-                    mostrarEnemigo)
+     _jugador2.estaVivo &&
+     _jugador2.AtaqueActivo &&
+     mostrarEnemigo)
                 {
                     Rectangle hitbox = _jugador2.CrearHitboxAtaque();
 
@@ -823,11 +888,19 @@ public class Game1 : Core
      _jugador2.PuedeGolpear(erizo.Id) &&
      CollisionBody.Intersectan(hitbox, erizo.Cuerpo))
                         {
+                            bool estabaVivo = erizo.EstaVivo;
+
                             erizo.RecibirDaño(dañoAtaque);
 
                             _sonidoImpactoJugador.Play();
-
                             _jugador2.RegistrarGolpe(erizo.Id);
+
+                            // Si acaba de morir, intentamos generar un drop.
+                            if (estabaVivo && !erizo.EstaVivo)
+                            {
+                                _jugador2._puntuacion += 10;
+                                _enemigos.GenerarDrop(erizo.Cuerpo.Position);
+                            }
                         }
                     }
 
@@ -850,6 +923,9 @@ public class Game1 : Core
                                 if (murio)
                                 {
                                     cantidadRanas--;
+
+                                    _jugador2._puntuacion += 10;
+                                    _enemigos.GenerarDrop(rana.Cuerpo.Position);
                                 }
                             }
                         }
@@ -1197,7 +1273,7 @@ Color.Gold
             // Dibujar vidas del jugador 1
             _jugador1.DibujarVida(
                 SpriteBatch,
-                new Vector2(20, 15)
+                new Vector2(100, 50)
             );
 
 
@@ -1207,9 +1283,41 @@ Color.Gold
             {
                 _jugador2.DibujarVida(
                     SpriteBatch,
-                    new Vector2(672, 15)
+                    new Vector2(600, 50)
                 );
 
+            }
+
+            // Puntuación del jugador 1.
+
+            SpriteBatch.DrawString(
+                   _fuente,
+                   $"Jugador 1 ",
+                   new Vector2(100, 15),
+                   Color.White
+               );
+            SpriteBatch.DrawString(
+                _fuente,
+                $"Puntuacion: {_jugador1._puntuacion}",
+                new Vector2(100, 85),
+                Color.White
+            );
+
+            // Puntuación del jugador 2.
+            if (_numeroJugadores == 2)
+            {
+                SpriteBatch.DrawString(
+                    _fuente,
+                    $"Jugador 2 ",
+                    new Vector2(600, 15),
+                    Color.White
+                );
+                SpriteBatch.DrawString(
+                    _fuente,
+                    $"Puntuacion: {_jugador2._puntuacion}",
+                    new Vector2(600, 85),
+                    Color.White
+                );
             }
 
             string textoOleada = $"OLEADA {_oleadas.OleadaActual} / 5";
@@ -1259,6 +1367,24 @@ Color.Gold
 
 
 
+            }
+            // Dibujamos los drops que están en el mapa.
+            foreach (DropEnMapa dropEnMapa in _enemigos.DropsEnMapa)
+            {
+                if (dropEnMapa.Drop.Nombre == "Corazon" &&
+                    dropEnMapa.Visible)
+                {
+                    _regionCorazon.Draw(
+                        SpriteBatch,
+                        dropEnMapa.Posicion,
+                        Color.White,
+                        0f,
+                        Vector2.Zero,
+                        new Vector2(2f, 2f),
+                        SpriteEffects.None,
+                        0f
+                    );
+                }
             }
             if (_estadoActual == EstadoJuego.Pausado)
             {
